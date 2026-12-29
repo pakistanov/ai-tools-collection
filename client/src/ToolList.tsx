@@ -2,11 +2,18 @@ import { categories, type Tool } from './api';
 
 type Props = { tools: Tool[]; query: string; onQuery: (text: string) => void };
 
-export function ToolList({ tools, query, onQuery }: Props) {
+function searchTools(tools: Tool[], query: string): Tool[] {
   const term = query.trim().toLowerCase();
-  const matches = tools.filter(tool =>
-    [tool.title, tool.description, tool.category].some(field => field.toLowerCase().includes(term))
+
+  return tools.filter(tool =>
+    [tool.title, tool.description, tool.category].some(field =>
+      field.toLowerCase().includes(term)
+    )
   );
+}
+
+export function ToolList({ tools, query, onQuery }: Props) {
+  const matches = searchTools(tools, query);
   return <>
     <div className="bar">
       <h2>Коллекция <span>{tools.length}</span></h2>
