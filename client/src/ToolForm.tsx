@@ -6,6 +6,7 @@ type Props = { onCreated: (tool: Tool) => void; disabled: boolean };
 export function ToolForm({ onCreated, disabled }: Props) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [charCount, setCharCount] = useState(0);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -30,6 +31,7 @@ export function ToolForm({ onCreated, disabled }: Props) {
       });
       onCreated(created);
       form.reset();
+      setCharCount(0);
     } catch (reason) {
       setError(reason instanceof Error && reason.message === '400'
         ? 'Проверьте поля и адрес сайта.'
@@ -48,7 +50,18 @@ export function ToolForm({ onCreated, disabled }: Props) {
         <label>Категория<select name="category">{categories.map(c => <option key={c}>{c}</option>)}</select></label>
         <label>Доступ<select name="access">{accessTypes.map(a => <option key={a}>{a}</option>)}</select></label>
       </div>
-      <label>Описание<textarea name="description" rows={3} placeholder="Для чего вы его используете?" maxLength={240} required /></label>
+      <label>
+        Описание
+        <textarea
+          name="description"
+          rows={3}
+          placeholder="Для чего вы его используете?"
+          maxLength={240}
+          required
+          onChange={event => setCharCount(event.target.value.length)}
+        />
+        <small>{charCount} / 240</small>
+      </label>
       {error && <div role="alert">{error}</div>}
       <button>{saving ? 'Сохраняем…' : 'Добавить инструмент'}</button>
     </fieldset>
